@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h1>My Website</h1>
+
+<img id="hero" width="400">
+
+<div id="adminPanel" style="display:none;">
+<h3>Admin Controls</h3>
+<input type="file" id="imageUpload">
+</div>
+
+<script>
+
+async function loadPage() {
+
+    const res = await fetch("/content");
+    const data = await res.json();
+
+    document.getElementById("hero").src = data.heroImage;
+
+    const role = await fetch("/check");
+    const roleText = await role.text();
+
+    if(roleText === "admin"){
+        document.getElementById("adminPanel").style.display="block";
+    }
+}
+
+document.getElementById("imageUpload").onchange = async function(){
+
+    const file = this.files[0];
+    const form = new FormData();
+    form.append("image", file);
+
+    await fetch("/upload",{
+        method:"POST",
+        body:form
+    });
+
+    location.reload();
+}
+
+loadPage()
+
+</script>
+
+</body>
+</html>
